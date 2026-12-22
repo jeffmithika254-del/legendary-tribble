@@ -43,4 +43,6 @@ def signal():
     return jsonify({"gold_price": price, "signal": sig["signal"], "entry": sig["entry"], "take_profit": sig["tp"], "stop_loss": sig["sl"], "confidence": sig["confidence"], "time": sig["time"]})
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    import os
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
