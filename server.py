@@ -1,13 +1,13 @@
-# server.py - JEFFY V5 - Gold Signals Bot
-import random, requests, datetime
+# server.py - JEFFY V5 - Gold Signals + Telegram - FINAL
+import os, random, requests, datetime
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)
 
-TELEGRAM_TOKEN = "PASTE_YOUR_TELEGRAM_BOT_TOKEN_HERE"
-TELEGRAM_CHAT_ID = "PASTE_YOUR_CHAT_ID_HERE"
+TELEGRAM_TOKEN = 9097808242:AAENKHFVI3e8uTwr1CFTWCqTig6RIoundG8
+TELEGRAM_CHAT_ID = "8762149793"
 
 def get_gold_price():
     try:
@@ -16,6 +16,13 @@ def get_gold_price():
         return float(data['items'][0]['curr'])
     except:
         return 2650.50 + random.uniform(-5, 5)
+
+def send_telegram(message):
+    try:
+        url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+        requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": message, "parse_mode": "Markdown"})
+    except:
+        pass
 
 def get_signal(price):
     now = datetime.datetime.now()
@@ -42,7 +49,14 @@ def signal():
     sig = get_signal(price)
     return jsonify({"gold_price": price, "signal": sig["signal"], "entry": sig["entry"], "take_profit": sig["tp"], "stop_loss": sig["sl"], "confidence": sig["confidence"], "time": sig["time"]})
 
+@app.route("/send_signal")
+def send_signal_route():
+    price = get_gold_price()
+    sig = get_signal(price)
+    msg = f"🚨 *JEFFY V5 SIGNAL* 🚨\n\nPair: XAUUSD (GOLD)\nSignal: {sig['signal']}\nEntry: {sig['entry']}\nTake Profit: {sig['tp']}\nStop Loss: {sig['sl']}\nConfidence: {sig['confidence']}%\nTime: {sig['time']}"
+    send_telegram(msg)
+    return jsonify({"sent": True, "signal": sig})
+
 if __name__ == "__main__":
-    import os
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
