@@ -6,7 +6,7 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-TELEGRAM_TOKEN = 9097808242:AAENKHFVI3e8uTwr1CFTWCqTig6RIoundG8
+TELEGRAM_TOKEN = "9097808242":AAENKHFVI3e8uTwr1CFTWCqTig6RIoundG8
 TELEGRAM_CHAT_ID = "8762149793"
 
 def get_gold_price():
