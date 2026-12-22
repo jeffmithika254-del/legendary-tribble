@@ -6,7 +6,7 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-TELEGRAM_TOKEN = "PUT_YOUR_NEW_TOKEN_HERE"
+TELEGRAM_TOKEN = "9097808242:AAENKHFVI3e8uTwr1CFTWCqTig6RIoundG8"
 TELEGRAM_CHAT_ID = "8762149793"
 
 def get_gold_price():
@@ -28,7 +28,7 @@ def get_eurusd_price():
 def send_telegram(message):
     try:
         url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-        requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": message, "parse_mode": "Markdown"})
+        requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": message})
     except:
         pass
 
