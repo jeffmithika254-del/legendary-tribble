@@ -57,6 +57,40 @@ def send_signal_route():
     send_telegram(msg)
     return jsonify({"sent": True, "signal": sig})
 
-if __name__ == "__main__":
+def get_eurusd_price():
+    try:
+        r = requests.get("https://api.exchangerate-api.com/v4/latest/EUR", timeout=10)
+        data = r.json()
+        return float(data['rates']['USD'])
+    except:
+        return 1.0850 + random.uniform(-0.002, 0.002)
+
+@app.route("/signal_eurusd")
+def signal_eurusd():
+    price = get_eurusd_price()
+    r = random.random()
+    if r > 0.55:
+        sig = "BUY 🟢"
+        tp = round(price + 0.0020, 5)
+        sl = round(price - 0.0015, 5)
+    elif r > 0.30:
+        sig = "SELL 🔴"
+        tp = round(price - 0.0020, 5)
+        sl = round(price + 0.0015, 5)
+    else:
+        sig = "WAIT ⏳"
+        tp = price
+        sl = price
+    return jsonify({"pair": "EUR/USD", "price": price, "signal": sig, "entry": price, "take_profit": tp, "stop_loss": sl})
+
+@app.route("/send_eurusd")
+def send_eurusd_route():
+    price = get_eurusd_price()
+    # Reuse same logic for telegram
+    import json as js
+    data = signal_eurusd().get_json()
+    msg = f"🚨 *JEFFY V5 SIGNAL* 🚨\n\nPair: EUR/USD\nSignal: {data['signal']}\nEntry: {data['entry']}\nTake Profit: {data['take_profit']}\nStop Loss: {data['stop_loss']}"
+    send_telegram(msg)
+    return jsonify({"sent": True, "signal": data})if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
